@@ -41,7 +41,7 @@ The application uses SQLite for storing task information.
 The database is stored locally in `instance/tasks.db`.
 The database file is not included in this repository.
 
-
+## Project Structure
 ```
 todo_app/
 |-- app.py
