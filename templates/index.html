@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container my-4">
+    <h1 class="text-center mb-4">📝 To-Do Dashboard</h1>
+
+    <!-- Dashboard -->
+<div class="row text-center mb-4 justify-content-center g-3">
+    <div class="col-md-2">
+        <div class="card shadow-sm p-4" style="min-height:120px;">
+            <h5>Total</h5>
+            <h2>{{ total_tasks }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card shadow-sm p-4 bg-success text-white" style="min-height:120px;">
+            <h5>Completed</h5>
+            <h2>{{ completed_tasks }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card shadow-sm p-4 bg-warning" style="min-height:120px;">
+            <h5>Pending</h5>
+            <h2>{{ pending_tasks }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card shadow-sm p-4 bg-danger text-white" style="min-height:120px;">
+            <h5>Overdue</h5>
+            <h2>{{ overdue_tasks }}</h2>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card shadow-sm p-4 bg-info text-white" style="min-height:120px;">
+            <h5>Upcoming</h5>
+            <h2>{{ upcoming_tasks }}</h2>
+        </div>
+    </div>
+</div>
+
+    <!-- Add Task Form -->
+    <form action="/add" method="POST" class="mb-4 row g-2">
+        <div class="col-md-5">
+            <input type="text" name="content" class="form-control" placeholder="Enter task..." required>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="date" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <input type="time" name="time" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Add Task</button>
+        </div>
+    </form>
+
+    <!-- Upcoming Tasks Section -->
+    <h3 class="mt-4">⏳ Upcoming Tasks</h3>
+    <ul class="list-group mb-4">
+        {% for task in tasks %}
+            {% if task.date and task.date > current_date and not task.completed %}
+                <li class="list-group-item bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ task.content }}</strong> 
+                        ({{ task.date.strftime('%A, %d %b %Y') }}{% if task.time %} {{ task.time }}{% endif %})
+                    </div>
+                    <div>
+                        <a href="/complete/{{ task.id }}" class="btn btn-sm btn-success me-2">✔</a>
+                        <a href="/edit/{{ task.id }}" class="btn btn-sm btn-warning me-2">✏️</a>
+                        <a href="/delete/{{ task.id }}" class="btn btn-sm btn-danger">🗑</a>
+                    </div>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+
+    <!-- Grouped Tasks by Date -->
+    {% for task_date, tasks in grouped_tasks.items() %}
+
+        <h4 class="mt-4">
+            {% if task_date == 'No Date' %}
+                📌 No Date
+            {% elif task_date == current_date %}
+                🔵 Today - {{ task_date }}
+            {% else %}
+                📅 {{ task_date.strftime('%A, %d %b %Y') }}
+            {% endif %}
+        </h4>
+
+        <ul class="list-group mb-3">
+            {% for task in tasks %}
+
+                {% set task_class = "" %}
+                {% if task.completed %}
+                    {% set task_class = "list-group-item-success" %}
+                {% elif task.date %}
+                    {% if task.date == current_date %}
+                        {% set task_class = "bg-info text-white" %}
+                    {% elif task.date > current_date %}
+                        {% set task_class = "bg-warning text-dark" %}
+                    {% elif task.date < current_date %}
+                        {% set task_class = "bg-danger text-white" %}
+                    {% endif %}
+                {% endif %}
+
+                <li class="list-group-item {{ task_class }} d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <span class="{% if task.completed %}completed{% endif %}">
+                            <strong>{{ task.content }}</strong>
+                            {% if task.time %}
+                                ({{ task.time }})
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div>
+                        <a href="/complete/{{ task.id }}" class="btn btn-sm btn-success me-2">✔</a>
+                        <a href="/edit/{{ task.id }}" class="btn btn-sm btn-warning me-2">✏️</a>
+                        <a href="/delete/{{ task.id }}" class="btn btn-sm btn-danger">🗑</a>
+                    </div>
+
+                </li>
+
+            {% endfor %}
+        </ul>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
