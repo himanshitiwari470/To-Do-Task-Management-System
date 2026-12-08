@@ -34,22 +34,23 @@ A team-built task management web application using Python, Flask, HTML, CSS, Boo
    ```
 7. Open http://127.0.0.1:5000 in your browser.
 8. Stop the server with Ctrl+C in the terminal.
-
 ## Database
-The app uses SQLite. The database is stored in `instance/tasks.db`. Do not delete this file if you want to keep the existing task records.
 
-## Project Structure
-```text
+The application uses SQLite for storing task information.
+
+The database is stored locally in `instance/tasks.db`.
+The database file is not included in this repository.
+
+
+
 todo_app/
 |-- app.py
 |-- requirements.txt
 |-- README.md
-|-- instance/
-|   `-- tasks.db
+|-- .gitignore
 |-- static/
 |   `-- style.css
 `-- templates/
     |-- base.html
     |-- index.html
     `-- edit.html
-```
