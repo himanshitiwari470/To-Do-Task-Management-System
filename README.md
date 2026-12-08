@@ -42,7 +42,7 @@ The database is stored locally in `instance/tasks.db`.
 The database file is not included in this repository.
 
 
-
+```
 todo_app/
 |-- app.py
 |-- requirements.txt
@@ -54,3 +54,4 @@ todo_app/
     |-- base.html
     |-- index.html
     `-- edit.html
+```
